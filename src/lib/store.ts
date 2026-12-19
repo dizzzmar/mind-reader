@@ -49,29 +49,31 @@ const saveCard = (card: Card) => db.put('cards', card.id, card);
 const saveSpace = (space: Space) => db.put('spaces', space.id, space);
 
 export async function init(): Promise<void> {
-  const [storedCards, storedSpaces, seeded] = await Promise.all([
-    db.getAll<Card>('cards'),
-    db.getAll<Space>('spaces'),
-    db.get<boolean>('meta', 'seeded'),
-  ]);
-  if (!storedCards.length && !seeded) {
-    await loadSampleArchive();
-  } else {
-    batch(() => {
-      cards.value = storedCards;
-      spaces.value = storedSpaces.sort((a, b) => a.createdAt - b.createdAt);
-    });
-  }
+  const [storedCards, storedSpaces] = await Promise.all([db.getAll<Card>('cards'), db.getAll<Space>('spaces')]);
+  // The archive starts empty; sample cards are only loaded on request.
+  batch(() => {
+    cards.value = storedCards;
+    spaces.value = storedSpaces.sort((a, b) => a.createdAt - b.createdAt);
+  });
   loaded.value = true;
+  void requestPersistentStorage();
   // Anything interrupted mid-processing (tab closed, first launch PDFs) resumes quietly.
   for (const card of cards.value) if (card.status === 'processing') void process(card.id);
+}
+
+/** Ask the browser not to evict the archive under storage pressure. */
+async function requestPersistentStorage(): Promise<void> {
+  try {
+    if (cards.value.length && navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
+  } catch {
+    /* not supported: nothing to do */
+  }
 }
 
 export async function loadSampleArchive(): Promise<void> {
   const seed = buildSeed();
   await db.putMany('cards', seed.cards.map((c) => [c.id, c]));
   await db.putMany('spaces', seed.spaces.map((s) => [s.id, s]));
-  await db.put('meta', 'seeded', true);
   batch(() => {
     cards.value = [...seed.cards, ...cards.value.filter((c) => !c.id.startsWith('seed-'))];
     spaces.value = [...spaces.value.filter((s) => !seed.spaces.some((x) => x.id === s.id)), ...seed.spaces];
@@ -81,7 +83,6 @@ export async function loadSampleArchive(): Promise<void> {
 
 export async function eraseEverything(): Promise<void> {
   await Promise.all([db.clear('cards'), db.clear('spaces'), db.clear('blobs')]);
-  await db.put('meta', 'seeded', true);
   batch(() => {
     cards.value = [];
     spaces.value = [];
@@ -93,8 +94,10 @@ export async function eraseEverything(): Promise<void> {
 /* ───────────────────────── cards ───────────────────────── */
 
 function insert(card: Card) {
+  const first = !cards.value.length;
   cards.value = [card, ...cards.value];
   void saveCard(card);
+  if (first) void requestPersistentStorage();
 }
 
 export function updateCard(id: string, patch: Partial<Card>): void {

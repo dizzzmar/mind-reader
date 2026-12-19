@@ -141,7 +141,7 @@ function EmptyArchive() {
             <Icon name="plus" size="sm" /> Save your first thing
           </button>
           <button type="button" class="btn btn--quiet" onClick={() => void loadSampleArchive()}>
-            Bring back the sample cards
+            Explore with sample cards
           </button>
         </div>
       </section>

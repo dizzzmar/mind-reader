@@ -28,7 +28,11 @@ npm run dev        # http://localhost:5173
 | `npm run check` | Tipos + tests + build: lo mismo que ejecuta CI |
 | `npm run seed:colors` | Recalcula tamaños y colores de las fotos de ejemplo |
 
-La primera vez se carga un archivo de ejemplo con 46 tarjetas (20 imágenes, 11 enlaces, 6 notas, 7 citas y 2 PDF). Las fechas son relativas al primer arranque, así que búsquedas como *last week* siempre encuentran algo. Desde **Settings** se pueden restaurar o borrar.
+El archivo empieza **vacío**. Para ver la app con contenido, pulsa *Explore with sample cards* en la pantalla inicial (o en **Settings**): se cargan 46 tarjetas de ejemplo (20 imágenes, 11 enlaces, 6 notas, 7 citas y 2 PDF), con fechas relativas al momento de cargarlas para que búsquedas como *last week* siempre encuentren algo. *Erase everything* las quita.
+
+### Instalarla como app
+
+Mind Reader es una PWA: desde la URL publicada se instala como app (Chrome/Edge: icono de instalar en la barra de direcciones; Android: *Añadir a pantalla de inicio*; iPhone: Safari → Compartir → *Añadir a pantalla de inicio*). Instalada, abre en su propia ventana, funciona sin conexión y aparece en el menú *Compartir* de Android para guardar enlaces, imágenes y PDF desde otras apps. En iPhone instálala siempre: Safari puede borrar los datos de webs no instaladas tras 7 días sin visitarlas.
 
 ### Despliegue
 
@@ -143,9 +147,8 @@ scripts/       seed-colors.ts, make-sample-pdfs.mjs
 1. **Un servicio real detrás de `Enricher`**: embeddings de imagen para *Same vibe* por contenido (no solo por color), OCR y resúmenes de verdad, con un proxy serverless que guarde la clave.
 2. **Vista previa de enlaces** mediante esa misma función: metadatos Open Graph, miniatura y texto legible (Readability).
 3. **Virtualización** de la cuadrícula: las posiciones ya se conocen, así que se podrían montar solo las tarjetas cercanas al viewport.
-4. **PWA** con *Share Target*, para guardar desde el menú "Compartir" del móvil, y funcionamiento sin conexión.
-5. **Sincronización opcional cifrada de extremo a extremo** entre dispositivos, sin perder la privacidad.
-6. **Tests de extremo a extremo** con Playwright en CI (ya se usaron durante el desarrollo para revisar flujos, contraste y rendimiento) y pruebas con lector de pantalla real.
+4. **Sincronización opcional cifrada de extremo a extremo** entre dispositivos, sin perder la privacidad.
+5. **Tests de extremo a extremo** con Playwright en CI (ya se usaron durante el desarrollo para revisar flujos, contraste y rendimiento) y pruebas con lector de pantalla real.
 
 ---
 

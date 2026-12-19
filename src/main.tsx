@@ -9,6 +9,8 @@ import './components/overlay.css';
 import './lib/theme';
 import { App } from './app';
 import { init } from './lib/store';
+import { startPwa } from './lib/pwa';
 
 render(<App />, document.getElementById('app')!);
-void init();
+// Shared items are saved only once the stored archive has loaded.
+void init().then(startPwa);
