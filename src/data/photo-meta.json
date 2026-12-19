@@ -12,18 +12,6 @@
   "author": "Alejandro Escamilla",
   "source": "https://unsplash.com/photos/cZhUxIQjILg"
  },
- "26": {
-  "w": 640,
-  "h": 421,
-  "colors": [
-   "#696566",
-   "#403e48",
-   "#262431",
-   "#91867c"
-  ],
-  "author": "Vadim Sherbakov",
-  "source": "https://unsplash.com/photos/tCICLJ5ktBE"
- },
  "39": {
   "w": 640,
   "h": 427,
@@ -213,19 +201,6 @@
   ],
   "author": "Erez Attias",
   "source": "https://unsplash.com/photos/KqVHRmHVwwM"
- },
- "1040": {
-  "w": 640,
-  "h": 427,
-  "colors": [
-   "#262f26",
-   "#baccd7",
-   "#839eaa",
-   "#48593c",
-   "#66797a"
-  ],
-  "author": "Rachel Davis",
-  "source": "https://unsplash.com/photos/tn2rBnvIl9I"
  },
  "1043": {
   "w": 640,

@@ -175,13 +175,6 @@
   "height": 743
  },
  {
-  "id": "1040",
-  "author": "Rachel Davis",
-  "source": "https://unsplash.com/photos/tn2rBnvIl9I",
-  "width": 2000,
-  "height": 1335
- },
- {
   "id": "1043",
   "author": "Christian Joudrey",
   "source": "https://unsplash.com/photos/mWRR1xj95hg",
@@ -208,12 +201,5 @@
   "source": "https://unsplash.com/photos/pFqrYbhIAXs",
   "width": 2000,
   "height": 1333
- },
- {
-  "id": "26",
-  "author": "Vadim Sherbakov",
-  "source": "https://unsplash.com/photos/tCICLJ5ktBE",
-  "width": 2000,
-  "height": 1316
  }
 ]
