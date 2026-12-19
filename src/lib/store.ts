@@ -187,6 +187,21 @@ export async function saveText(text: string): Promise<string | null> {
   return card.id;
 }
 
+/** Notes written in focus mode are always notes, whatever they start with. */
+export function saveNote(body: string): string | null {
+  if (!body.trim()) return null;
+  const card: Card = { ...baseCard('note'), body };
+  insert(card);
+  void process(card.id);
+  return card.id;
+}
+
+/** Re-read a card after its content changed (a note edited in focus mode). */
+export function reprocess(id: string): void {
+  updateCard(id, { status: 'processing', ...(cards.value.find((c) => c.id === id)?.type === 'note' ? { title: '', summary: '' } : {}) });
+  void process(id);
+}
+
 async function saveRemoteImage(url: string): Promise<string> {
   const card = { ...baseCard('image'), src: url, ratio: 1, dominantColors: [], alt: titleFromUrl(url) || 'Saved image' };
   insert(card);

@@ -1,0 +1,194 @@
+/* A pause, not a task: one thing at a time, full screen, nothing counting. */
+
+.serendipity {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bar);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--space-4) var(--gutter) var(--space-5);
+  background: var(--canvas);
+  animation: fade-in var(--dur-slow) var(--ease-out);
+}
+
+.serendipity__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.serendipity__name {
+  font-family: var(--font-serif);
+  font-size: 1.3125rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.serendipity__stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: var(--space-4) 0;
+  /* The focal moment: each find develops into focus, like a print in the tray */
+  animation: develop 520ms var(--ease-out);
+}
+
+@keyframes develop {
+  from { opacity: 0; filter: blur(10px); transform: scale(0.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serendipity__stage { animation: fade-in 200ms ease-out; }
+}
+
+.serendipity__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 64rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.serendipity__when {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+}
+
+.serendipity__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.serendipity__actions kbd {
+  margin-left: var(--space-1);
+}
+
+.serendipity__actions .btn--solid kbd {
+  border-color: color-mix(in oklch, var(--canvas) 30%, transparent);
+  background: transparent;
+  color: color-mix(in oklch, var(--canvas) 80%, transparent);
+}
+
+.serendipity__quiet {
+  max-width: 28ch;
+  font-family: var(--font-serif);
+  font-size: var(--text-lead);
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.stage-image {
+  /* Fit inside the stage whatever the photo's shape */
+  width: min(100%, calc((100dvh - 12rem) * var(--ratio)));
+  max-width: 64rem;
+}
+
+.stage-image .picture {
+  border-radius: var(--radius-card);
+  background: var(--wash);
+}
+
+.stage-quote {
+  max-width: 24ch;
+  padding-left: 0.6em;
+}
+
+.stage-quote blockquote {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
+  font-style: italic;
+  font-weight: 380;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.stage-quote blockquote::before {
+  content: '“';
+  position: absolute;
+  left: -0.5em;
+  color: var(--ink-3);
+}
+
+.stage-quote figcaption {
+  margin-top: var(--space-5);
+  color: var(--ink-2);
+}
+
+.stage-quote figcaption::before {
+  content: '— ';
+}
+
+.stage-note {
+  width: min(100%, 38rem);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--space-7) var(--space-7);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sheet);
+  font-size: 1.25rem;
+}
+
+.stage-link {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, 36rem);
+  text-align: center;
+}
+
+.stage-link__media {
+  width: 100%;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.stage-link__media .picture {
+  max-height: 50vh;
+}
+
+.stage-pdf {
+  width: min(70%, 18rem);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sheet);
+}
+
+.stage-link__title {
+  margin-top: var(--space-3);
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 440;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.stage-link__domain {
+  color: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .serendipity__foot {
+    justify-content: center;
+    text-align: center;
+  }
+  .serendipity__actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .serendipity__actions kbd {
+    display: none;
+  }
+  .stage-note {
+    padding: var(--space-5);
+    font-size: 1.0625rem;
+  }
+}

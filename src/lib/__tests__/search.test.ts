@@ -53,7 +53,7 @@ describe('search over the sample archive', () => {
     expect(new Set(cards.map((c) => c.type)).size).toBe(5);
   });
   it('finds by word, ignoring accents and case', () => {
-    expect(run('JELLYFISH').map((c) => c.title)).toContain('An Orange Jellyfish Drifting In Deep Blue Water');
+    expect(run('JELLYFISH').map((c) => c.title)).toContain('An orange jellyfish drifting in deep blue water');
   });
   it('finds images by colour without the word in the text', () => {
     const blues = run('blue images');

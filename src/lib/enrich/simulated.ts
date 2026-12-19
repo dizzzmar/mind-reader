@@ -60,7 +60,7 @@ function image(card: ImageCard): Enrichment {
   const described = card.alt ? `${card.alt.replace(/\.$/, '')}.` : '';
   return {
     tags,
-    title: card.title || (card.alt ? truncate(titleCase(card.alt.split(/[,.]/)[0]), 48) : 'Untitled image'),
+    title: card.title || (card.alt ? truncate(card.alt.split(/[,.]/)[0], 56) : 'Untitled image'),
     summary: `${described} ${titleCase(orientation)} image, mostly ${families.join(' and ') || 'neutral'}${tone ? `, ${tone}` : ''}.`.trim(),
   };
 }

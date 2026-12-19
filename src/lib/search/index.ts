@@ -58,9 +58,15 @@ export function docFor(card: Card): Doc {
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+interface Term {
+  text: string;
+  wordStart: RegExp;
+}
+
+const compile = (text: string): Term => ({ text, wordStart: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(text)}`, 'u') });
+
 /** Score of one term against one card, 0 when it does not match. */
-function termScore(term: string, card: Card, doc: Doc): number {
-  const wordStart = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(term)}`, 'u');
+function termScore({ text: term, wordStart }: Term, card: Card, doc: Doc): number {
   let best = 0;
   for (const f of doc.fields) {
     if (!f.text) continue;
@@ -85,6 +91,7 @@ export interface Hit {
 export function search(cards: readonly Card[], q: ParsedQuery): Card[] {
   if (q.empty) return [...cards].sort((a, b) => b.createdAt - a.createdAt);
 
+  const terms = q.terms.map(compile);
   const hits: Hit[] = [];
   outer: for (const card of cards) {
     if (q.types.length && !q.types.includes(card.type)) continue;
@@ -92,7 +99,7 @@ export function search(cards: readonly Card[], q: ParsedQuery): Card[] {
     const doc = docFor(card);
     if (q.colors.length && !q.colors.some((c) => doc.families.includes(c))) continue;
     let score = 0;
-    for (const term of q.terms) {
+    for (const term of terms) {
       const s = termScore(term, card, doc);
       if (!s) continue outer;
       score += s;

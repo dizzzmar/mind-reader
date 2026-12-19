@@ -68,8 +68,14 @@ export function formatRange(from: number, to: number): string {
   return `${shortFmt.format(a)} – ${shortFmt.format(b)}`;
 }
 
+const MINOR_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
+
+/** Title Case that leaves short words alone: “The Case for Listening to Whole Albums”. */
 export function titleCase(text: string): string {
-  return text.replace(/\b([a-z])/g, (m) => m.toUpperCase());
+  return text
+    .split(' ')
+    .map((w, i) => (i > 0 && MINOR_WORDS.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
 }
 
 export function readingMinutes(text: string): number {

@@ -1,0 +1,62 @@
+/* Rendered Markdown in notes, the detail panel and reader mode. */
+.prose {
+  font-family: var(--font-serif);
+  line-height: var(--leading-body);
+}
+
+.prose > * + * {
+  margin-top: 0.7em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 560;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  margin-top: 1.2em;
+}
+
+.prose h2 { font-size: 1.3em; }
+.prose h3 { font-size: 1.12em; }
+.prose h4 { font-size: 1em; }
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.2em;
+}
+
+.prose li::marker {
+  color: var(--ink-3);
+}
+
+.prose blockquote {
+  padding-left: 1.2em;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.prose code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--wash);
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}

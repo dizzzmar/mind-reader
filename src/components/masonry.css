@@ -1,0 +1,30 @@
+.masonry {
+  position: relative;
+  column-gap: var(--grid-gap); /* read by the layout code */
+  min-height: 40vh;
+}
+
+.masonry__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  contain: layout style;
+}
+
+/* Reorganisation: only after the first layout, so nothing slides in on load. */
+.masonry.is-settled .masonry__item {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.masonry__sentinel {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masonry.is-settled .masonry__item {
+    transition: none;
+  }
+}

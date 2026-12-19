@@ -1,0 +1,117 @@
+/*
+ * Design tokens: the single source for colour, type, space, shape and motion.
+ * Components only ever read semantic roles (var(--ink), var(--space-5)…).
+ *
+ * World: an archivist's scrapbook. Warm paper and ink; one persimmon
+ * “red pencil” accent used for focus, selection and work in progress only.
+ */
+
+:root {
+  /* ── Type ─────────────────────────────────────────── */
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-meta: 0.78125rem;   /* 12.5 — dates, counts, credits */
+  --text-ui: 0.875rem;       /* 14   — controls, tags, labels */
+  --text-body: 1rem;         /* 16   — UI body, card text */
+  --text-title: 1.1875rem;   /* 19   — card titles (serif) */
+  --text-lead: 1.5rem;       /* 24   — quotes in the grid, panel titles */
+  --text-display: clamp(2rem, 1.5rem + 2vw, 3rem); /* view titles, serendipity */
+  --text-reading: 1.25rem;   /* 20   — reader and focus modes */
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.55;
+  --leading-reading: 1.7;
+  --measure: 66ch;
+
+  /* ── Space (4px base) ─────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  --gutter: clamp(1rem, 0.4rem + 2.4vw, 3rem);  /* page margin */
+  --grid-gap: clamp(0.875rem, 0.6rem + 1vw, 1.5rem);
+
+  /* ── Shape ────────────────────────────────────────── */
+  --radius-card: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+
+  /* ── Motion ───────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur: 220ms;
+  --dur-slow: 300ms;
+
+  --z-header: 10;
+  --z-bar: 20;
+  --z-overlay: 30;
+  --z-toast: 40;
+}
+
+/* ── Light: paper and ink ─────────────────────────── */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: oklch(0.966 0.008 82);
+  --surface: oklch(0.985 0.005 82);        /* panels and popovers */
+  --paper: oklch(0.993 0.011 92);          /* note sheets */
+  --wash: oklch(0.928 0.009 78);           /* hover fills, quiet chips */
+  --line: oklch(0.875 0.009 75);
+  --line-strong: oklch(0.62 0.012 70);     /* control borders: 3:1 on canvas */
+
+  --ink: oklch(0.235 0.012 60);
+  --ink-2: oklch(0.43 0.012 62);           /* secondary text */
+  --ink-3: oklch(0.505 0.012 64);          /* meta: still ≥ 4.5:1 on canvas */
+
+  --accent: oklch(0.545 0.155 38);         /* persimmon red pencil */
+  --accent-ink: oklch(0.985 0.005 82);
+  --accent-wash: oklch(0.93 0.035 45);
+
+  --scrim: oklch(0.18 0.01 60 / 0.38);
+  --veil: linear-gradient(to top, oklch(0.16 0.01 60 / 0.72), oklch(0.16 0.01 60 / 0));
+  --shadow-sheet: 0 1px 1px oklch(0.3 0.02 60 / 0.05), 0 10px 28px -14px oklch(0.3 0.03 60 / 0.28);
+  --shadow-float: 0 2px 6px oklch(0.3 0.02 60 / 0.06), 0 24px 60px -24px oklch(0.3 0.03 60 / 0.38);
+  --selection: oklch(0.88 0.06 45);
+}
+
+/* ── Dark: deep ink, never pure black ─────────────── */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: oklch(0.185 0.006 70);
+  --surface: oklch(0.225 0.007 70);
+  --paper: oklch(0.245 0.009 78);
+  --wash: oklch(0.265 0.008 70);
+  --line: oklch(0.315 0.008 70);
+  --line-strong: oklch(0.52 0.01 72);
+
+  --ink: oklch(0.935 0.008 82);
+  --ink-2: oklch(0.79 0.01 78);
+  --ink-3: oklch(0.7 0.01 76);
+
+  --accent: oklch(0.73 0.13 45);
+  --accent-ink: oklch(0.2 0.01 60);
+  --accent-wash: oklch(0.32 0.05 45);
+
+  --scrim: oklch(0.08 0.005 60 / 0.6);
+  --veil: linear-gradient(to top, oklch(0.1 0.005 60 / 0.78), oklch(0.1 0.005 60 / 0));
+  --shadow-sheet: 0 1px 1px oklch(0 0 0 / 0.25), 0 12px 32px -16px oklch(0 0 0 / 0.6);
+  --shadow-float: 0 2px 8px oklch(0 0 0 / 0.3), 0 28px 70px -24px oklch(0 0 0 / 0.75);
+  --selection: oklch(0.42 0.08 45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur: 120ms;   /* keep opacity and colour feedback, drop travel */
+    --dur-slow: 120ms;
+  }
+}
