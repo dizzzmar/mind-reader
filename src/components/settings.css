@@ -140,3 +140,61 @@
   font-size: var(--text-meta);
   color: var(--ink-3);
 }
+
+/* Sync */
+.sync {
+  gap: var(--space-2);
+}
+
+.sync .settings__label {
+  padding-bottom: 0;
+}
+
+.sync__text {
+  padding: 0 var(--space-2);
+  font-size: var(--text-meta);
+  color: var(--ink-2);
+}
+
+.sync__error {
+  padding: 0 var(--space-2);
+  font-size: var(--text-meta);
+  color: var(--accent);
+}
+
+.sync__status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--text-ui);
+  color: var(--ink);
+}
+
+.sync__status .icon {
+  margin-top: 0.15em;
+  color: var(--ink-3);
+}
+
+.sync__status--syncing .icon {
+  color: var(--accent);
+}
+
+.sync__status--error {
+  color: var(--accent);
+}
+
+.sync__status span {
+  display: grid;
+}
+
+.sync__status small {
+  font-size: var(--text-meta);
+  color: var(--ink-3);
+}
+
+.sync__actions {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+}

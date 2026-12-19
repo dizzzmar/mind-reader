@@ -10,7 +10,8 @@ import './lib/theme';
 import { App } from './app';
 import { init } from './lib/store';
 import { startPwa } from './lib/pwa';
+import { startSync } from './lib/sync';
 
 render(<App />, document.getElementById('app')!);
 // Shared items are saved only once the stored archive has loaded.
-void init().then(startPwa);
+void init().then(startPwa).then(startSync);

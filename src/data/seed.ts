@@ -184,9 +184,9 @@ export function buildSeed(now = Date.now()): { cards: Card[]; spaces: Space[] } 
   ];
   const cards = drafts.map((d, i) => finish(d, i, now));
   const spaces: Space[] = [
-    { id: 'space-balcony', name: 'Balcony', kind: 'manual', cardIds: [], tag: 'balcony', createdAt: now - 30 * DAY },
-    { id: 'space-blue', name: 'Blue things', kind: 'smart', cardIds: [], query: 'blue', createdAt: now - 20 * DAY },
-    { id: 'space-kitchen', name: 'Kitchen', kind: 'smart', cardIds: [], query: 'food', createdAt: now - 10 * DAY },
+    { id: 'seed-space-balcony', name: 'Balcony', kind: 'manual', cardIds: [], tag: 'balcony', createdAt: now - 30 * DAY },
+    { id: 'seed-space-blue', name: 'Blue things', kind: 'smart', cardIds: [], query: 'blue', createdAt: now - 20 * DAY },
+    { id: 'seed-space-kitchen', name: 'Kitchen', kind: 'smart', cardIds: [], query: 'food', createdAt: now - 10 * DAY },
   ];
   return { cards, spaces };
 }

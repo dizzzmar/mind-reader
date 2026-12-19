@@ -6,7 +6,7 @@ Guardas cualquier cosa (un enlace, una imagen, una nota, una cita o un PDF) con 
 
 La interfaz está en inglés, como pide el brief. Esta documentación está en español.
 
-> **Privacidad.** No hay servidor, cuentas, analítica ni llamadas a terceros. Todo (tarjetas, archivos, spaces) vive en el IndexedDB de tu navegador. Aunque la web esté publicada, cada visitante ve solo su propio archivo.
+> **Privacidad.** No hay analítica ni llamadas a terceros. Todo (tarjetas, archivos, spaces) vive en el IndexedDB de tu navegador. Aunque la web esté publicada, cada visitante ve solo su propio archivo. La única excepción es opcional: si conectas **tu propio** proyecto de Supabase para sincronizar tus dispositivos, tus datos también se guardan allí, y solo tu usuario puede leerlos (ver [`docs/SINCRONIZACION.md`](docs/SINCRONIZACION.md)).
 
 ---
 
@@ -33,6 +33,10 @@ El archivo empieza **vacío**. Para ver la app con contenido, pulsa *Explore wit
 ### Instalarla como app
 
 Mind Reader es una PWA: desde la URL publicada se instala como app (Chrome/Edge: icono de instalar en la barra de direcciones; Android: *Añadir a pantalla de inicio*; iPhone: Safari → Compartir → *Añadir a pantalla de inicio*). Instalada, abre en su propia ventana, funciona sin conexión y aparece en el menú *Compartir* de Android para guardar enlaces, imágenes y PDF desde otras apps. En iPhone instálala siempre: Safari puede borrar los datos de webs no instaladas tras 7 días sin visitarlas.
+
+### Sincronización entre dispositivos (opcional)
+
+Por defecto todo es local. Para tener el mismo archivo en el ordenador y en el móvil, conecta tu propio proyecto de Supabase con dos variables públicas: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. La guía completa, con el SQL y las reglas de seguridad, está en [`docs/SINCRONIZACION.md`](docs/SINCRONIZACION.md). Sin esas variables, la app no muestra nada de sincronización.
 
 ### Despliegue
 
@@ -94,7 +98,8 @@ Al filtrar, las tarjetas se reorganizan con transiciones de `transform`. Con `pr
 - **Preact** (unos 4 KB) da componentes con la API de React a una fracción del peso. Su estado con **@preact/signals** hace que la búsqueda en vivo se recalcule solo cuando cambian sus entradas.
 - **CSS plano con tokens** (`src/styles/tokens.css`): color en OKLCH, espaciado con base 4, tipografía y movimiento centralizados. Los componentes solo leen roles semánticos (`--ink`, `--paper`, `--space-5`…), y los temas claro y oscuro reasignan esos roles en vez de invertir colores.
 - **Sin backend:** IndexedDB guarda tarjetas, spaces y archivos. Se eligió en vez de localStorage porque las imágenes y los PDF superan enseguida sus ~5 MB.
-- **Peso:** el bundle principal ocupa 43 KB gzip. pdf.js (unos 130 KB gzip más su worker) y fflate (zip) se cargan solo la primera vez que hacen falta.
+- **Sincronización opcional y local-first** (`src/lib/sync.ts`, `changes.ts`): cada cambio local queda anotado en una cola persistente. Al sincronizar, primero se traen los cambios del servidor desde el último cursor (marcado por el servidor, no por el reloj del dispositivo) y después se suben los pendientes. Un cambio local sin subir gana; si no, gana el último. Los archivos se suben antes que la tarjeta que los usa y se descargan bajo demanda en los otros dispositivos. El SQL con Row Level Security está en `supabase/schema.sql`. Hay tests con dos dispositivos simulados contra un Supabase falso.
+- **Peso:** el bundle principal ocupa 46 KB gzip; el cliente de Supabase solo se descarga si la sincronización está configurada. pdf.js (unos 130 KB gzip más su worker) y fflate (zip) se cargan solo la primera vez que hacen falta.
 
 **Etiquetado intercambiable.** `src/lib/enrich/` separa dos cosas:
 - `media.ts` hace el análisis de píxeles, siempre en local: paleta dominante, miniatura y texto de los PDF.
@@ -138,7 +143,8 @@ scripts/       seed-colors.ts, make-sample-pdfs.mjs
 - **Enlaces sin vista previa real.** Sin servidor, un navegador no puede leer páginas de otros dominios (CORS). Los enlaces que guardas obtienen título y tipo a partir de la URL, pero no miniatura ni texto. El modo lectura lo explica y enlaza al original. Los enlaces de ejemplo sí traen texto y miniatura.
 - **Texto en imágenes (OCR) no implementado.** El campo `textInImage` existe en el modelo y se indexa, pero el etiquetado simulado no reconoce texto en las fotos.
 - **Etiquetas en inglés.** El diccionario de temas es pequeño y está en inglés, y la heurística de fechas de búsqueda solo entiende algunas frases en español.
-- **Un solo navegador.** El archivo vive en el navegador donde se crea: no se sincroniza y se pierde si se borran los datos del sitio. Para copias de seguridad están *Export everything* (zip con CSV, JSON y archivos) e *Import an export*.
+- **Sin sincronización, un solo navegador.** Sin Supabase configurado, el archivo vive en el navegador donde se crea y se pierde si se borran los datos del sitio. Con o sin sincronización, para copias de seguridad están *Export everything* (zip con CSV, JSON y archivos) e *Import an export*.
+- **Sincronización sin cifrado de extremo a extremo ni tiempo real.** Los datos sincronizados se guardan legibles en tu proyecto de Supabase, y los cambios llegan al abrir o volver a la app, o cada 5 minutos, no al instante.
 - **Rendimiento con miles de tarjetas.** Medido con 600: mediana de 60 fps, con algún fotograma lento mientras se decodifica una tanda de imágenes en un navegador sin GPU. Para miles de tarjetas haría falta virtualizar (ver abajo).
 - **Imágenes de URLs externas.** Solo se copian al archivo si el servidor de origen lo permite (CORS). Si no, se guarda el enlace a la imagen, sin paleta de color.
 
@@ -147,7 +153,7 @@ scripts/       seed-colors.ts, make-sample-pdfs.mjs
 1. **Un servicio real detrás de `Enricher`**: embeddings de imagen para *Same vibe* por contenido (no solo por color), OCR y resúmenes de verdad, con un proxy serverless que guarde la clave.
 2. **Vista previa de enlaces** mediante esa misma función: metadatos Open Graph, miniatura y texto legible (Readability).
 3. **Virtualización** de la cuadrícula: las posiciones ya se conocen, así que se podrían montar solo las tarjetas cercanas al viewport.
-4. **Sincronización opcional cifrada de extremo a extremo** entre dispositivos, sin perder la privacidad.
+4. **Cifrado de extremo a extremo** de la sincronización, y cambios en tiempo real (Supabase Realtime).
 5. **Tests de extremo a extremo** con Playwright en CI (ya se usaron durante el desarrollo para revisar flujos, contraste y rendimiento) y pruebas con lector de pantalla real.
 
 ---

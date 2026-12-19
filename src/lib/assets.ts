@@ -6,13 +6,25 @@ import { uid } from './util';
 /**
  * Binary content is referenced, never inlined in cards:
  *   - `samples/…`  files shipped with the app (resolved against the site base)
- *   - `local:<id>` blobs stored in IndexedDB on this device
+ *   - `local:<id>` blobs stored in IndexedDB on this device (and, with sync on,
+ *     in the sync service: fetched from there when this device lacks them)
  */
 
 const objectUrls = new Map<string, string>();
 const pending = new Map<string, Promise<string | null>>();
 
 export const isLocal = (ref: AssetRef) => ref.startsWith('local:');
+
+type RemoteSource = (ref: AssetRef) => Promise<Blob | null>;
+let remoteSource: RemoteSource | null = null;
+/** Set by the sync module once signed in. */
+export const setRemoteSource = (source: RemoteSource | null) => (remoteSource = source);
+
+async function localOrRemote(ref: AssetRef): Promise<Blob | null> {
+  const blob = await db.get<Blob>('blobs', ref);
+  if (blob || !remoteSource) return blob ?? null;
+  return remoteSource(ref).catch(() => null);
+}
 
 export async function storeBlob(blob: Blob): Promise<AssetRef> {
   const ref = `local:${uid()}`;
@@ -21,7 +33,7 @@ export async function storeBlob(blob: Blob): Promise<AssetRef> {
 }
 
 export async function loadBlob(ref: AssetRef): Promise<Blob | null> {
-  if (isLocal(ref)) return (await db.get<Blob>('blobs', ref)) ?? null;
+  if (isLocal(ref)) return localOrRemote(ref);
   const res = await fetch(publicUrl(ref));
   return res.ok ? res.blob() : null;
 }
@@ -50,7 +62,7 @@ export function resolveUrl(ref: AssetRef): Promise<string | null> {
   if (known) return Promise.resolve(known);
   let p = pending.get(ref);
   if (!p) {
-    p = db.get<Blob>('blobs', ref).then((blob) => {
+    p = localOrRemote(ref).then((blob) => {
       pending.delete(ref);
       if (!blob) return null;
       const url = URL.createObjectURL(blob);

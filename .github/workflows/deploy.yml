@@ -29,6 +29,12 @@ jobs:
       - run: npm ci
       # Never deploy something that fails its own checks.
       - run: npm run check
+        env:
+          # Optional sync (docs/SINCRONIZACION.md). Repository *variables*, not secrets:
+          # both values are public by design and end up in the bundle; Row Level
+          # Security is what protects the data. Left empty, the app is local-only.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

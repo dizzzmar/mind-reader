@@ -1,4 +1,5 @@
 import { loadBlob } from './assets';
+import { trackMany } from './changes';
 import * as db from './db';
 import { cards, spaces } from './store';
 import type { Card, Space } from './types';
@@ -120,6 +121,8 @@ export async function importArchive(file: File): Promise<number> {
   await db.putMany('blobs', blobEntries);
   await db.putMany('cards', restored.map((c) => [c.id, c]));
   await db.putMany('spaces', (data.spaces ?? []).map((s) => [s.id, s]));
+  trackMany('cards', restored.map((c) => c.id));
+  trackMany('spaces', (data.spaces ?? []).map((s) => s.id));
 
   const ids = new Set(restored.map((c) => c.id));
   const spaceIds = new Set((data.spaces ?? []).map((s) => s.id));

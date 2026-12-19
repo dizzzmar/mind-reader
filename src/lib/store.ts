@@ -2,6 +2,7 @@ import { batch, computed, signal } from '@preact/signals';
 import { buildSeed } from '../data/seed';
 import { deleteBlob, loadBlob, storeBlob } from './assets';
 import type { ColorFamily } from './color/palette';
+import { isSample, refsIn, track, trackMany, trashFiles, type Kind } from './changes';
 import * as db from './db';
 import { detectFile, detectText } from './detect';
 import { enricher } from './enrich';
@@ -45,8 +46,8 @@ export const allTags = computed(() => {
 
 /* ───────────────────────── persistence ───────────────────────── */
 
-const saveCard = (card: Card) => db.put('cards', card.id, card);
-const saveSpace = (space: Space) => db.put('spaces', space.id, space);
+const saveCard = (card: Card) => (track('cards', card.id), db.put('cards', card.id, card));
+const saveSpace = (space: Space) => (track('spaces', space.id), db.put('spaces', space.id, space));
 
 export async function init(): Promise<void> {
   const [storedCards, storedSpaces] = await Promise.all([db.getAll<Card>('cards'), db.getAll<Space>('spaces')]);
@@ -82,6 +83,10 @@ export async function loadSampleArchive(): Promise<void> {
 }
 
 export async function eraseEverything(): Promise<void> {
+  // With sync on, erasing reaches every synced device.
+  trackMany('cards', cards.value.map((c) => c.id), true);
+  trackMany('spaces', spaces.value.map((s) => s.id), true);
+  trashFiles(cards.value.filter((c) => !isSample(c.id)).flatMap(refsIn));
   await Promise.all([db.clear('cards'), db.clear('spaces'), db.clear('blobs')]);
   batch(() => {
     cards.value = [];
@@ -89,6 +94,35 @@ export async function eraseEverything(): Promise<void> {
     selection.value = new Set();
     openCardId.value = null;
   });
+}
+
+/**
+ * Changes that arrived from another device: applied as they are, without
+ * being queued to sync back.
+ */
+export async function applyRemote(kind: Kind, upserts: (Card | Space)[], deletes: string[]): Promise<void> {
+  if (!upserts.length && !deletes.length) return;
+  const gone = new Set(deletes);
+  if (kind === 'cards') {
+    const incoming = upserts as Card[];
+    const ids = new Set(incoming.map((c) => c.id));
+    const removed = cards.value.filter((c) => gone.has(c.id));
+    batch(() => {
+      cards.value = [...cards.value.filter((c) => !ids.has(c.id) && !gone.has(c.id)), ...incoming];
+      if (openCardId.value && gone.has(openCardId.value)) openCardId.value = null;
+    });
+    await db.putMany('cards', incoming.map((c) => [c.id, c]));
+    for (const c of removed) {
+      await db.del('cards', c.id);
+      for (const ref of refsIn(c)) await deleteBlob(ref);
+    }
+  } else {
+    const incoming = upserts as Space[];
+    const ids = new Set(incoming.map((s) => s.id));
+    spaces.value = [...spaces.value.filter((s) => !ids.has(s.id) && !gone.has(s.id)), ...incoming].sort((a, b) => a.createdAt - b.createdAt);
+    await db.putMany('spaces', incoming.map((s) => [s.id, s]));
+    for (const id of deletes) await db.del('spaces', id);
+  }
 }
 
 /* ───────────────────────── cards ───────────────────────── */
@@ -285,6 +319,7 @@ export function deleteCards(ids: Iterable<string>): void {
     selection.value = new Set([...selection.value].filter((id) => !set.has(id)));
   });
   for (const c of removed) void db.del('cards', c.id);
+  trackMany('cards', removed.map((c) => c.id), true);
   let undone = false;
   const t = notify(removed.length === 1 ? 'Removed from your archive' : `${removed.length} cards removed`, {
     label: 'Undo',
@@ -299,6 +334,7 @@ export function deleteCards(ids: Iterable<string>): void {
     for (const c of removed) {
       void deleteBlob('src' in c ? c.src : undefined);
       void deleteBlob('thumbnail' in c ? c.thumbnail : undefined);
+      if (!isSample(c.id)) trashFiles(refsIn(c));
     }
     if (toast.value?.id === t) toast.value = null;
   }, 7000);
@@ -329,6 +365,7 @@ export function updateSpace(id: string, patch: Partial<Space>): void {
 export function deleteSpace(id: string): void {
   spaces.value = spaces.value.filter((s) => s.id !== id);
   void db.del('spaces', id);
+  track('spaces', id, true);
 }
 
 export function addToSpace(spaceId: string, ids: Iterable<string>): void {

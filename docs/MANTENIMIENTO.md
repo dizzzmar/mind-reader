@@ -58,6 +58,8 @@ El proyecto tiene muy pocas dependencias a propósito: 6 de ejecución y 5 de de
 
 ## 5. Secretos
 
+- **Sincronización (opcional):** la URL del proyecto de Supabase y su clave *publishable* van como **variables** del repositorio (*Settings → Secrets and variables → Actions → Variables*), no en el código. No son secretas: las protege Row Level Security. La clave *secret*/*service_role* no se usa nunca en esta app. Detalle en [`SINCRONIZACION.md`](SINCRONIZACION.md).
+
 - La app **no necesita ningún secreto** para funcionar.
 - Si conectas un servicio real de etiquetado, la clave va en **tu servidor o función**, nunca en el cliente. Las variables `VITE_*` se compilan dentro del JavaScript público. Lo único que va en `VITE_ENRICH_ENDPOINT` es la URL de tu función.
 - `.env`, `.env.local` y similares están en `.gitignore`. El único archivo de entorno versionado es `.env.example`, y no lleva valores reales.
